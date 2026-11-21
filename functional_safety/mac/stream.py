@@ -37,5 +37,3 @@ class Stream():
 
         cv2.imshow("Mac Camera Stream (Press 'q' to quit)", frame)
         return 0
-
-        

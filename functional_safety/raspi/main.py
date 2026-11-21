@@ -11,8 +11,11 @@ while True:
     thermal_readings = raspi.get_ir_thermals_frame()
 
     # determine if should shutdown..
+    # TODO: read the port and aggregate the mac's answer too
     shutdown = cv.check_shutdown(thermal_readings)
 
+    # TODO: send the frame to raspi's write
+    
     if (shutdown): 
         raspi.led_warning()
         raspi.ring_buzzer()
