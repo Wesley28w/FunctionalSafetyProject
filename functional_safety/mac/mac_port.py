@@ -23,7 +23,6 @@ def write(queue):
         byte_data = bytes(out)
 
         ser.write(byte_data)
-        return byte_data
 
 def init_read_thread(buffer):
     read_thread = threading.Thread(target=read, args=(buffer))

@@ -1,8 +1,10 @@
 import board
 import busio
+import serial
 import adafruit_amg88xx
 from picamera2 import Picamera2
 from gpiozero import OutputDevice, InputDevice, Motor
+import threading
 
 from functional_safety.shared.constants import (
     BUZZER_PIN,
@@ -18,6 +20,21 @@ class Raspi():
         self._ir_sensor = IRSensor(self.i2c)
         self._camera = Camera()
         self._motor = Motor(forward=4, backward=5)
+
+        self.ser = serial.Serial(
+            port = "/dev/serial0",
+            baudrate=115200,
+            bytesize=serial.EIGHTBITS,
+            parity=serial.PARITY_NONE,
+            stopbits=serial.STOPBITS_ONE,
+            timeout=1
+        )
+
+        self.queue = []
+        self.buffer = []
+
+        self.init_read_thread()
+        self.init_write_thread()
 
         # tracks pins for reading/write functionality
         self._pins = {} # 1 = output, 0 = input
@@ -75,7 +92,36 @@ class Raspi():
 
     def get_ir_thermals_frame(self):
         return self._ir_sensor.get_thermals_frame()
-    
+
+    # uart stuff
+    def read(self, buffer):
+        while True:
+            if self.ser.in_waiting > 0:
+                line = self.ser.readline().decode('utf-8', errors='replace').rstrip()
+                print(f'Received: {line}')
+
+                buffer.append(line)
+
+    def write(self, queue):
+        while True:
+            out = queue[0]
+            queue.pop(0)
+
+            if out is None: continue
+            
+            # sends numbers of integers so
+            byte_data = bytes(out)
+
+            self.ser.write(byte_data)
+
+    def init_read_thread(self):
+        read_thread = threading.Thread(target=self.read, args=(self.buffer))
+        read_thread.start()
+
+    def init_write_thread(self):
+        write_thread = threading.Thread(target=self.write, args=(self.queue))
+        write_thread.start()
+        
 # read camera, thermal sensor
 class Camera():
     def __init__(self):
