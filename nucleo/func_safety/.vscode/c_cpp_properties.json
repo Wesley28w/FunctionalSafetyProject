@@ -1,0 +1,15 @@
+{
+  "configurations": [{
+    "name": "STM32",
+    "includePath": [
+      "${workspaceFolder}/Core/Inc",
+      "${workspaceFolder}/Drivers/STM32F4xx_HAL_Driver/Inc",
+      "${workspaceFolder}/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy",
+      "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+      "${workspaceFolder}/Drivers/CMSIS/Include"
+    ],
+    "defines": ["STM32F446xx", "USE_HAL_DRIVER"],
+    "cStandard": "c11"
+  }],
+  "version": 4
+}
